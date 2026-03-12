@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PubFlow - Professional Book Publishing Workflow Manager</title>
+    <style>
+        :root {
+            --primary: #1e3a5f;
+            --primary-light: #2c5282;
+            --secondary: #d69e2e;
+            --accent: #38a169;
+            --danger: #e53e3e;
+            --bg: #f7fafc;
+            --card-bg: #ffffff;
+            --text: #2d3748;
+            --text-light: #718096;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: white;
+        }
+
+        .nav-btn.primary {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-btn.primary:hover {
+            background: #c69c3e;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-hero {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border-radius: 16px;
+            margin-bottom: 3rem;
+        }
+
+        .welcome-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .welcome-hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .project-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .type-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .type-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .type-card.selected {
+            border-color: var(--secondary);
+            background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+        }
+
+        .type-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--secondary);
+            color: var(--primary);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .type-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1rem;
+            background: var(--primary);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .type-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .type-card p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .start-btn {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            margin: 3rem auto 0;
+            padding: 1rem 2rem;
+            background: var(--secondary);
+            color: var(--primary);
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .start-btn:hover:not(:disabled) {
+            background: #c69c3e;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .start-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .workflow-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .workflow-title-section {
+            flex: 1;
+        }
+
+        .workflow-title-section h2 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .project-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .workflow-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg);
+            border-color: var(--primary);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+        }
+
+        .btn-success {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #2f855a;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c53030;
+        }
+
+        .progress-overview {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .progress-circle {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+
+        .progress-circle svg {
+            transform: rotate(-90deg);
+        }
+
+        .progress-circle-bg {
+            fill: none;
+            stroke: var(--border);
+            stroke-width: 8;
+        }
+
+        .progress-circle-fill {
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .progress-stats {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: var(--bg);
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 0.25rem;
+        }
+
+        .workflow-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .stage-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border-left: 4px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .stage-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stage-card.status-completed {
+            border-left-color: var(--accent);
+        }
+
+        .stage-card.status-progress {
+            border-left-color: var(--secondary);
+        }
+
+        .stage-header {
+            padding: 1.25rem;
+            background: linear-gradient(to right, #f7fafc, #ffffff);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stage-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .stage-number {
+            width: 36px;
+            height: 36px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .stage-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .stage-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-not-started {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .status-in-progress {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .stage-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg);
+            color: var(--primary);
+        }
+
+        .stage-content {
+            padding: 1.5rem;
+            display: none;
+        }
+
+        .stage-content.expanded {
+            display: block;
+        }
+
+        .tasks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg);
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .task-item:hover {
+            background: #edf2f7;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            cursor: pointer;
+            accent-color: var(--accent);
+        }
+
+        .task-text {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 0.95rem;
+            color: var(--text);
+            padding: 0.25rem;
+            border-radius: 4px;
+            resize: vertical;
+            min-height: 24px;
+            font-family: inherit;
+        }
+
+        .task-text:focus {
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 2px var(--primary-light);
+        }
+
+        .task-delete {
+            opacity: 0;
+            color: var(--danger);
+            cursor: pointer;
+            padding: 0.25rem;
+            transition: opacity 0.2s;
+        }
+
+        .task-item:hover .task-delete {
+            opacity: 1;
+        }
+
+        .notes-section {
+            margin-top: 1rem;
+        }
+
+        .notes-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .notes-textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            resize: vertical;
+            background: var(--bg);
+            transition: all 0.2s;
+        }
+
+        .notes-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .stage-footer {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .ai-panel {
+            position: fixed;
+            right: -400px;
+            top: 80px;
+            width: 380px;
+            height: calc(100vh - 100px);
+            background: var(--card-bg);
+            box-shadow: -4px 0 20px rgba(0,0,0,0.1);
+            border-radius: 12px 0 0 12px;
+            transition: right 0.3s;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .ai-panel.open {
+            right: 20px;
+        }
+
+        .ai-header {
+            padding: 1.25rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+        }
+
+        .ai-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .ai-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.25rem;
+        }
+
+        .ai-feature {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: var(--bg);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .ai-feature h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.75rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .ai-btn {
+            width: 100%;
+            padding: 0.6rem;
+            background: white;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin-bottom: 0.5rem;
+        }
+
+        .ai-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .ai-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .ai-output {
+            background: white;
+            padding: 0.75rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .ai-toggle {
+            position: fixed;
+            right: 20px;
+            top: 100px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: var(--primary);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            z-index: 91;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ai-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .ai-toggle.active {
+            right: 420px;
+        }
+
+        .saved-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .saved-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .saved-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .saved-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .saved-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .saved-date {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .saved-meta {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .saved-progress {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .saved-progress-bar {
+            height: 100%;
+            background: var(--accent);
+            transition: width 0.3s;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-light);
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow: hidden;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            background: var(--primary);
+            color: white;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            background: var(--bg);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            padding: 1rem 1.5rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .toast.success {
+            background: var(--accent);
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        .dragging {
+            opacity: 0.5;
+        }
+
+        .drag-over {
+            border: 2px dashed var(--secondary);
+            background: #fffbeb;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+            }
+
+            .nav-links {
+                gap: 0.75rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .welcome-hero {
+                padding: 2rem 1rem;
+            }
+
+            .welcome-hero h1 {
+                font-size: 1.75rem;
+            }
+
+            .project-types {
+                grid-template-columns: 1fr;
+            }
+
+            .ai-panel {
+                width: 100%;
+                right: -100%;
+                border-radius: 0;
+            }
+
+            .ai-panel.open {
+                right: 0;
+            }
+
+            .ai-toggle.active {
+                right: 20px;
+            }
+
+            .workflow-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media print {
+            .navbar, .ai-panel, .ai-toggle, .workflow-actions, .stage-actions, .stage-footer, .modal-overlay, .toast-container {
+                display: none !important;
+            }
+
+            .stage-content {
+                display: block !important;
+            }
+
+            body {
+                background: white;
+            }
+
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+
+            .stage-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                margin-bottom: 1rem;
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+            PubFlow
+        </div>
+        <div class="nav-links">
+            <button class="nav-btn" onclick="showScreen('welcome')">New Project</button>
+            <button class="nav-btn" onclick="showScreen('saved')">Saved Workflows</button>
+            <button class="nav-btn primary" onclick="showScreen('welcome')">Create Workflow</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="welcome-screen" class="screen active">
+            <div class="welcome-hero">
+                <h1>Professional Book Publishing Workflows</h1>
+                <p>Create, customize, and manage comprehensive publishing workflows for ebooks, print books, or both. No coding required.</p>
+            </div>
+
+            <h2 style="text-align: center; margin-bottom: 1rem; color: var(--primary);">Select Your Project Type</h2>
+            
+            <div class="project-types">
+                <div class="type-card" onclick="selectProjectType('ebook')" data-type="ebook">
+                    <div class="type-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="4" y="2" width="16" height="20" rx="2" ry="2"/>
+                            <line x1="12" y1="18" x2="12.01" y2="18"/>
+                        </svg>
+                    </div>
+                    <h3>Digital (Ebook)</h3>
+                    <p>Optimized for EPUB, MOBI, and digital distribution platforms like Kindle, Apple Books, and Kobo.</p>
+                </div>
+
+                <div class="type-card" onclick="selectProjectType('print')" data-type="print">
+                    <div class="type-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <path d="M16 10a4 4 0 0 1-8 0"/>
+                        </svg>
+                    </div>
+                    <h3>Printed Book</h3>
+                    <p>Complete workflow for print-on-demand and offset printing with PDF layout specifications.</p>
+                </div>
+
+                <div class="type-card" onclick="selectProjectType('both')" data-type="both">
+                    <div class="type-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                        </svg>
+                    </div>
+                    <h3>Both Formats</h3>
+                    <p>Parallel workflows for simultaneous digital and print publication with format-specific optimization.</p>
+                </div>
+            </div>
+
+            <button class="start-btn" id="start-btn" onclick="createWorkflow()" disabled>
+                Generate Workflow →
+            </button>
+        </div>
+
+        <div id="editor-screen" class="screen">
+            <div class="workflow-header">
+                <div class="workflow-title-section">
+                    <h2 id="workflow-title-display">My Publishing Workflow</h2>
+                    <span class="project-badge" id="project-type-badge">Ebook</span>
+                </div>
+                <div class="workflow-actions">
+                    <button class="btn btn-secondary" onclick="saveWorkflow()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        Save
+                    </button>
+                    <button class="btn btn-secondary" onclick="showRenameModal()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                        Rename
+                    </button>
+                    <button class="btn btn-primary" onclick="downloadWorkflow()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Export PDF
+                    </button>
+                </div>
+            </div>
+
+            <div class="progress-overview">
+                <div class="progress-circle">
+                    <svg width="120" height="120">
+                        <circle class="progress-circle-bg" cx="60" cy="60" r="52"/>
+                        <circle class="progress-circle-fill" cx="60" cy="60" r="52" 
+                                stroke-dasharray="326.73" 
+                                stroke-dashoffset="326.73"
+                                id="progress-circle"/>
+                    </svg>
+                    <div class="progress-text" id="progress-percentage">0%</div>
+                </div>
+                <div class="progress-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-total">0</div>
+                        <div class="stat-label">Total Stages</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-completed">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-progress">0</div>
+                        <div class="stat-label">In Progress</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-tasks">0</div>
+                        <div class="stat-label">Total Tasks</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workflow-container" id="workflow-stages"></div>
+        </div>
+
+        <div id="saved-screen" class="screen">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2 style="color: var(--primary);">Saved Workflows</h2>
+                <button class="btn btn-primary" onclick="showScreen('welcome')">Create New</button>
+            </div>
+            <div id="saved-workflows-container" class="saved-grid"></div>
+        </div>
+    </div>
+
+    <button class="ai-toggle" id="ai-toggle" onclick="toggleAI()">
+        <span id="ai-icon">✨</span>
+    </button>
+
+    <div class="ai-panel" id="ai-panel">
+        <div class="ai-header">
+            <h3>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                AI Assistant
+            </h3>
+            <p style="font-size: 0.85rem; opacity: 0.9; margin-top: 0.25rem;">No API required - Local intelligence</p>
+        </div>
+        <div class="ai-content">
+            <div class="ai-feature">
+                <h4>📝 Improve Notes</h4>
+                <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 0.75rem;">Enhance your stage notes for clarity and professionalism.</p>
+                <button class="ai-btn" onclick="aiImproveNotes()">Improve Current Stage Notes</button>
+            </div>
+
+            <div class="ai-feature">
+                <h4>💡 Suggest Tasks</h4>
+                <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 0.75rem;">Get task suggestions for the selected stage.</p>
+                <button class="ai-btn" onclick="aiSuggestTasks()">Suggest Tasks</button>
+                <div id="ai-tasks-output" class="ai-output" style="display: none;"></div>
+            </div>
+
+            <div class="ai-feature">
+                <h4>🏷️ Generate Metadata</h4>
+                <input type="text" class="ai-input" id="metadata-topic" placeholder="Enter book topic or genre...">
+                <button class="ai-btn" onclick="aiGenerateMetadata()">Generate Ideas</button>
+                <div id="ai-metadata-output" class="ai-output" style="display: none;"></div>
+            </div>
+
+            <div class="ai-feature">
+                <h4>📊 Workflow Analysis</h4>
+                <button class="ai-btn" onclick="aiAnalyzeWorkflow()">Analyze & Optimize</button>
+                <div id="ai-analysis-output" class="ai-output" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="rename-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Rename Workflow</h3>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Workflow Name</label>
+                    <input type="text" class="form-input" id="workflow-title-input" placeholder="Enter workflow name...">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('rename-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmRename()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        let currentWorkflow = null;
+        let selectedProjectType = null;
+        let savedWorkflows = JSON.parse(localStorage.getItem('pubflow_workflows') || '[]');
+        let currentStageIndex = null;
+
+        const workflowTemplates = {
+            ebook: [
+                {
+                    title: "Planning & Ideation",
+                    status: "not-started",
+                    tasks: [
+                        "Define target audience and market research",
+                        "Create detailed outline and chapter structure",
+                        "Set publishing timeline and milestones",
+                        "Research competitive titles in genre",
+                        "Define unique selling proposition (USP)"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Drafting",
+                    status: "not-started",
+                    tasks: [
+                        "Complete first draft (zero draft)",
+                        "Daily word count targets",
+                        "Research and fact-checking",
+                        "Character/setting development (fiction)",
+                        "Initial self-review and notes"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Developmental Editing",
+                    status: "not-started",
+                    tasks: [
+                        "Structural analysis and feedback",
+                        "Plot/argument coherence check",
+                        "Pacing and tension review (fiction)",
+                        "Character arc evaluation (fiction)",
+                        "Revise based on editorial feedback"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Copyediting",
+                    status: "not-started",
+                    tasks: [
+                        "Grammar and syntax correction",
+                        "Style guide consistency (Chicago Manual)",
+                        "Fact verification and citations",
+                        "Sentence structure improvement",
+                        "Eliminate redundancies and wordiness"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Ebook Formatting",
+                    status: "not-started",
+                    tasks: [
+                        "Format for EPUB (reflowable text)",
+                        "Create MOBI/Kindle version",
+                        "Test on multiple devices (e-ink, tablets)",
+                        "Table of contents with hyperlinks",
+                        "Metadata embedding (OPF file)",
+                        "Validate with EPUBCheck"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Cover Design",
+                    status: "not-started",
+                    tasks: [
+                        "Research genre-appropriate design trends",
+                        "Create ebook cover (1563x2500px minimum)",
+                        "Typography and readability check",
+                        "Thumbnail optimization (Amazon search)",
+                        "Backup cover variations (A/B testing)"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Metadata Creation",
+                    status: "not-started",
+                    tasks: [
+                        "Craft compelling book description/blurb",
+                        "Select BISAC categories (2-3)",
+                        "Generate 7 backend keywords",
+                        "Write author bio and credentials",
+                        "Determine pricing strategy",
+                        "ISBN acquisition (if not using Amazon's)"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Proofreading",
+                    status: "not-started",
+                    tasks: [
+                        "Final typo and error check",
+                        "Formatting consistency verification",
+                        "Link functionality testing",
+                        "Beta reader feedback incorporation",
+                        "Pre-publication quality assurance"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Publishing Steps",
+                    status: "not-started",
+                    tasks: [
+                        "KDP/Amazon upload and review",
+                        "Apple Books Connect setup",
+                        "Kobo Writing Life publication",
+                        "Google Play Books submission",
+                        "Draft2Digital distribution (optional)",
+                        "Set pre-order or immediate release"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Launch & Marketing",
+                    status: "not-started",
+                    tasks: [
+                        "Launch team/ARC reviewer coordination",
+                        "Social media announcement strategy",
+                        "Email newsletter launch",
+                        "Book promotion sites (BookBub, etc.)",
+                        "Amazon Advertising setup (optional)",
+                        "Goodreads listing and engagement"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Post-Launch Optimization",
+                    status: "not-started",
+                    tasks: [
+                        "Monitor sales reports and rankings",
+                        "Collect and analyze reader reviews",
+                        "Update metadata based on performance",
+                        "Plan promotional price campaigns",
+                        "Prepare for sequel/series marketing",
+                        "Quarterly sales analysis and adjustments"
+                    ],
+                    notes: ""
+                }
+            ],
+            print: [
+                {
+                    title: "Planning & Ideation",
+                    status: "not-started",
+                    tasks: [
+                        "Define print specifications (trim size)",
+                        "Calculate page count and spine width",
+                        "Choose paper type (cream/white)",
+                        "Set budget for offset vs POD",
+                        "Research distribution channels"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Drafting",
+                    status: "not-started",
+                    tasks: [
+                        "Write with print formatting in mind",
+                        "Chapter length consistency",
+                        "Front matter preparation (title page, etc.)",
+                        "Back matter planning (acknowledgments)",
+                        "Index planning (if non-fiction)"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Developmental Editing",
+                    status: "not-started",
+                    tasks: [
+                        "Print-specific structural considerations",
+                        "Physical book flow and pacing",
+                        "Visual element planning (if applicable)",
+                        "Cross-reference and footnote structure",
+                        "Bibliography organization"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Copyediting",
+                    status: "not-started",
+                    tasks: [
+                        "Print-specific style guide adherence",
+                        "Hyphenation and line break checking",
+                        "Widow/orphan control planning",
+                        "Running headers/footers consistency",
+                        "Page reference accuracy"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Print Layout",
+                    status: "not-started",
+                    tasks: [
+                        "Professional interior design (InDesign)",
+                        "Margin and gutter specifications",
+                        "Font selection (serif for body text)",
+                        "Drop caps and chapter openings",
+                        "Page numbering and headers",
+                        "PDF/X-1a export for printing"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Cover Design",
+                    status: "not-started",
+                    tasks: [
+                        "Full wraparound cover design",
+                        "Spine text and width calculation",
+                        "Barcode placement (back cover)",
+                        "Bleed and safe area compliance",
+                        "Print-ready PDF specifications",
+                        "Hardcover dust jacket (if applicable)"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Metadata Creation",
+                    status: "not-started",
+                    tasks: [
+                        "ISBN registration (Bowker/Ingram)",
+                        "Library of Congress Control Number",
+                        "BISAC categories for print",
+                        "Book description for catalogs",
+                        "Wholesale discount setting (55%)",
+                        "Return policy decision"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Proofreading",
+                    status: "not-started",
+                    tasks: [
+                        "Physical proof review (crucial step)",
+                        "Color accuracy check (if applicable)",
+                        "Binding and trim verification",
+                        "Final PDF preflight check",
+                        "Printer specification compliance"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Publishing Steps",
+                    status: "not-started",
+                    tasks: [
+                        "IngramSpark setup and upload",
+                        "Amazon KDP Print configuration",
+                        "Barnes & Noble Press (optional)",
+                        "Local printer quotes (offset)",
+                        "Distribution agreement activation",
+                        "Proof copy ordering and approval"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Launch & Marketing",
+                    status: "not-started",
+                    tasks: [
+                        "Goodreads print giveaway setup",
+                        "Library distribution pitch",
+                        "Bookstore consignment preparation",
+                        "Launch event planning (physical)",
+                        "Print review copy distribution",
+                        "Trade publication announcements"
+                    ],
+                    notes: ""
+                },
+                {
+                    title: "Post-Launch Optimization",
+                    status: "not-started",
+                    tasks: [
+                        "Inventory management (if offset)",
+                        "Print quality monitoring",
+                        "Returns processing setup",
+                        "Reprint planning (demand analysis)",
+                        "Expanded distribution evaluation",
+                        "Hardcover edition consideration"
+                    ],
+                    notes: ""
+                }
+            ],
+            both: []
+        };
+
+        workflowTemplates.both = [
+            workflowTemplates.ebook[0],
+            workflowTemplates.ebook[1],
+            workflowTemplates.ebook[2],
+            workflowTemplates.ebook[3],
+            {
+                title: "Dual Formatting",
+                status: "not-started",
+                tasks: [
+                    "Ebook: EPUB/MOBI formatting",
+                    "Print: Interior layout design",
+                    "Ebook: Responsive CSS styling",
+                    "Print: PDF/X-1a export",
+                    "Cross-format consistency check",
+                    "ISBN assignment (separate for each)",
+                    "Metadata optimization for both channels"
+                ],
+                notes: ""
+            },
+            {
+                title: "Cover Design",
+                status: "not-started",
+                tasks: [
+                    "Ebook cover (1563x2500px)",
+                    "Print wraparound design",
+                    "Spine calculation and design",
+                    "Both formats brand consistency",
+                    "Thumbnail and full-size optimization",
+                    "Barcode integration (print)"
+                ],
+                notes: ""
+            },
+            workflowTemplates.ebook[6],
+            {
+                title: "Proofreading",
+                status: "not-started",
+                tasks: [
+                    "Ebook: Digital proof checking",
+                    "Print: Physical proof review",
+                    "Format-specific error correction",
+                    "Cross-reference link verification",
+                    "Final quality assurance both formats"
+                ],
+                notes: ""
+            },
+            {
+                title: "Publishing Steps",
+                status: "not-started",
+                tasks: [
+                    "Digital: KDP, Apple, Kobo upload",
+                    "Print: IngramSpark and KDP Print",
+                    "Synchronized release scheduling",
+                    "Price parity strategy",
+                    "Distribution channel activation",
+                    "Availability monitoring"
+                ],
+                notes: ""
+            },
+            {
+                title: "Launch & Marketing",
+                status: "not-started",
+                tasks: [
+                    "Unified launch campaign",
+                    "Format-specific messaging",
+                    "Print and digital review coordination",
+                    "Multi-format promotional pricing",
+                    "Cross-format upselling strategy",
+                    "Audience segmentation by preference"
+                ],
+                notes: ""
+            },
+            {
+                title: "Post-Launch Optimization",
+                status: "not-started",
+                tasks: [
+                    "Format-specific sales analysis",
+                    "Print inventory vs digital trends",
+                    "Pricing optimization per format",
+                    "Format-specific marketing adjustment",
+                    "Bundle strategy evaluation",
+                    "Expanded format consideration (audio)"
+                ],
+                notes: ""
+            }
+        ];
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        function showScreen(screenName) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            
+            if (screenName === 'welcome') {
+                document.getElementById('welcome-screen').classList.add('active');
+                selectedProjectType = null;
+                document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+                document.getElementById('start-btn').disabled = true;
+            } else if (screenName === 'editor') {
+                document.getElementById('editor-screen').classList.add('active');
+                renderWorkflow();
+            } else if (screenName === 'saved') {
+                document.getElementById('saved-screen').classList.add('active');
+                renderSavedWorkflows();
+            }
+        }
+
+        function selectProjectType(type) {
+            selectedProjectType = type;
+            document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+            document.querySelector(`[data-type="${type}"]`).classList.add('selected');
+            document.getElementById('start-btn').disabled = false;
+        }
+
+        function createWorkflow() {
+            if (!selectedProjectType) return;
+
+            const template = JSON.parse(JSON.stringify(workflowTemplates[selectedProjectType]));
+            
+            currentWorkflow = {
+                id: generateId(),
+                title: `New ${selectedProjectType.charAt(0).toUpperCase() + selectedProjectType.slice(1)} Project`,
+                type: selectedProjectType,
+                created: new Date().toISOString(),
+                updated: new Date().toISOString(),
+                stages: template
+            };
+
+            showScreen('editor');
+            showToast('Workflow created successfully!', 'success');
+        }
+
+        function renderWorkflow() {
+            if (!currentWorkflow) return;
+
+            document.getElementById('workflow-title-display').textContent = currentWorkflow.title;
+            document.getElementById('project-type-badge').textContent = 
+                currentWorkflow.type === 'both' ? 'Digital & Print' : 
+                currentWorkflow.type === 'ebook' ? 'Digital (Ebook)' : 'Printed Book';
+
+            const container = document.getElementById('workflow-stages');
+            container.innerHTML = '';
+
+            currentWorkflow.stages.forEach((stage, index) => {
+                const stageEl = document.createElement('div');
+                stageEl.className = `stage-card status-${stage.status.replace('-', '-')}`;
+                stageEl.draggable = true;
+                stageEl.dataset.index = index;
+                
+                stageEl.addEventListener('dragstart', handleDragStart);
+                stageEl.addEventListener('dragover', handleDragOver);
+                stageEl.addEventListener('drop', handleDrop);
+                stageEl.addEventListener('dragend', handleDragEnd);
+
+                const statusClass = `status-${stage.status.replace(' ', '-')}`;
+                
+                stageEl.innerHTML = `
+                    <div class="stage-header" onclick="toggleStage(${index})">
+                        <div class="stage-info">
+                            <div class="stage-number">${index + 1}</div>
+                            <div class="stage-title">${stage.title}</div>
+                        </div>
+                        <div class="stage-meta">
+                            <span class="status-badge ${statusClass}" onclick="event.stopPropagation(); cycleStatus(${index})">
+                                ${stage.status.replace('-', ' ')}
+                            </span>
+                            <div class="stage-actions" onclick="event.stopPropagation()">
+                                <button class="icon-btn" onclick="moveStage(${index}, -1)" title="Move up" ${index === 0 ? 'disabled' : ''}>↑</button>
+                                <button class="icon-btn" onclick="moveStage(${index}, 1)" title="Move down" ${index === currentWorkflow.stages.length - 1 ? 'disabled' : ''}>↓</button>
+                                <button class="icon-btn" onclick="deleteStage(${index})" title="Delete stage">×</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stage-content" id="stage-content-${index}">
+                        <div class="tasks-list" id="tasks-${index}">
+                            ${stage.tasks.map((task, tIndex) => `
+                                <div class="task-item">
+                                    <input type="checkbox" class="task-checkbox" 
+                                           ${task.completed ? 'checked' : ''} 
+                                           onchange="toggleTask(${index}, ${tIndex})">
+                                    <textarea class="task-text" rows="1" 
+                                              oninput="updateTask(${index}, ${tIndex}, this.value); autoResize(this)"
+                                              onfocus="currentStageIndex=${index}">${task.text || task}</textarea>
+                                    <span class="task-delete" onclick="deleteTask(${index}, ${tIndex})">🗑</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="stage-footer">
+                            <button class="btn btn-secondary" onclick="addTask(${index})">+ Add Task</button>
+                            <button class="btn btn-secondary" onclick="aiSuggestTasksForStage(${index})">✨ AI Suggest</button>
+                        </div>
+                        <div class="notes-section">
+                            <div class="notes-label">Stage Notes & Instructions</div>
+                            <textarea class="notes-textarea" 
+                                      placeholder="Add detailed instructions, deadlines, resources, or contacts for this stage..."
+                                      oninput="updateNotes(${index}, this.value)"
+                                      onfocus="currentStageIndex=${index}">${stage.notes}</textarea>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(stageEl);
+            });
+
+            const addBtn = document.createElement('button');
+            addBtn.className = 'btn btn-primary';
+            addBtn.style.cssText = 'margin-top: 1rem; width: 100%; padding: 1rem;';
+            addBtn.innerHTML = '+ Add New Stage';
+            addBtn.onclick = addStage;
+            container.appendChild(addBtn);
+
+            updateProgress();
+        }
+
+        function toggleStage(index) {
+            const content = document.getElementById(`stage-content-${index}`);
+            content.classList.toggle('expanded');
+        }
+
+        function cycleStatus(index) {
+            const statuses = ['not-started', 'in-progress', 'completed'];
+            const currentIdx = statuses.indexOf(currentWorkflow.stages[index].status);
+            const nextStatus = statuses[(currentIdx + 1) % statuses.length];
+            
+            currentWorkflow.stages[index].status = nextStatus;
+            renderWorkflow();
+            autoSave();
+        }
+
+        function moveStage(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= currentWorkflow.stages.length) return;
+            
+            const temp = currentWorkflow.stages[index];
+            currentWorkflow.stages[index] = currentWorkflow.stages[newIndex];
+            currentWorkflow.stages[newIndex] = temp;
+            
+            renderWorkflow();
+            autoSave();
+        }
+
+        function deleteStage(index) {
+            if (confirm('Delete this stage? This cannot be undone.')) {
+                currentWorkflow.stages.splice(index, 1);
+                renderWorkflow();
+                autoSave();
+                showToast('Stage deleted', 'success');
+            }
+        }
+
+        function addStage() {
+            const title = prompt('Enter stage name:');
+            if (title) {
+                currentWorkflow.stages.push({
+                    title: title,
+                    status: 'not-started',
+                    tasks: [],
+                    notes: ''
+                });
+                renderWorkflow();
+                autoSave();
+                showToast('Stage added', 'success');
+            }
+        }
+
+        function addTask(stageIndex) {
+            currentWorkflow.stages[stageIndex].tasks.push({
+                text: 'New task',
+                completed: false
+            });
+            renderWorkflow();
+            setTimeout(() => {
+                const content = document.getElementById(`stage-content-${stageIndex}`);
+                content.classList.add('expanded');
+                const inputs = content.querySelectorAll('.task-text');
+                if (inputs.length > 0) {
+                    inputs[inputs.length - 1].focus();
+                    inputs[inputs.length - 1].select();
+                }
+            }, 50);
+            autoSave();
+        }
+
+        function updateTask(stageIndex, taskIndex, value) {
+            if (typeof currentWorkflow.stages[stageIndex].tasks[taskIndex] === 'object') {
+                currentWorkflow.stages[stageIndex].tasks[taskIndex].text = value;
+            } else {
+                currentWorkflow.stages[stageIndex].tasks[taskIndex] = {
+                    text: value,
+                    completed: false
+                };
+            }
+            autoSave();
+        }
+
+        function toggleTask(stageIndex, taskIndex) {
+            const task = currentWorkflow.stages[stageIndex].tasks[taskIndex];
+            if (typeof task === 'object') {
+                task.completed = !task.completed;
+            } else {
+                currentWorkflow.stages[stageIndex].tasks[taskIndex] = {
+                    text: task,
+                    completed: true
+                };
+            }
+            autoSave();
+        }
+
+        function deleteTask(stageIndex, taskIndex) {
+            currentWorkflow.stages[stageIndex].tasks.splice(taskIndex, 1);
+            renderWorkflow();
+            autoSave();
+        }
+
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = textarea.scrollHeight + 'px';
+        }
+
+        function updateNotes(index, value) {
+            currentWorkflow.stages[index].notes = value;
+            autoSave();
+        }
+
+        let draggedElement = null;
+
+        function handleDragStart(e) {
+            draggedElement = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(e) {
+            if (e.preventDefault) e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            this.classList.add('drag-over');
+            return false;
+        }
+
+        function handleDrop(e) {
+            if (e.stopPropagation) e.stopPropagation();
+            this.classList.remove('drag-over');
+            
+            if (draggedElement !== this) {
+                const fromIndex = parseInt(draggedElement.dataset.index);
+                const toIndex = parseInt(this.dataset.index);
+                
+                const item = currentWorkflow.stages.splice(fromIndex, 1)[0];
+                currentWorkflow.stages.splice(toIndex, 0, item);
+                
+                renderWorkflow();
+                autoSave();
+            }
+            return false;
+        }
+
+        function handleDragEnd() {
+            this.classList.remove('dragging');
+            document.querySelectorAll('.stage-card').forEach(card => {
+                card.classList.remove('drag-over');
+            });
+        }
+
+        function updateProgress() {
+            const total = currentWorkflow.stages.length;
+            const completed = currentWorkflow.stages.filter(s => s.status === 'completed').length;
+            const inProgress = currentWorkflow.stages.filter(s => s.status === 'in-progress').length;
+            const percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
+            
+            const circle = document.getElementById('progress-circle');
+            const circumference = 2 * Math.PI * 52;
+            const offset = circumference - (percentage / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+            
+            document.getElementById('progress-percentage').textContent = percentage + '%';
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-completed').textContent = completed;
+            document.getElementById('stat-progress').textContent = inProgress;
+            
+            const totalTasks = currentWorkflow.stages.reduce((acc, stage) => acc + stage.tasks.length, 0);
+            document.getElementById('stat-tasks').textContent = totalTasks;
+        }
+
+        function autoSave() {
+            currentWorkflow.updated = new Date().toISOString();
+            localStorage.setItem('pubflow_current', JSON.stringify(currentWorkflow));
+        }
+
+        function saveWorkflow() {
+            const existingIndex = savedWorkflows.findIndex(w => w.id === currentWorkflow.id);
+            if (existingIndex >= 0) {
+                savedWorkflows[existingIndex] = currentWorkflow;
+            } else {
+                savedWorkflows.push(currentWorkflow);
+            }
+            localStorage.setItem('pubflow_workflows', JSON.stringify(savedWorkflows));
+            showToast('Workflow saved successfully!', 'success');
+        }
+
+        function renderSavedWorkflows() {
+            const container = document.getElementById('saved-workflows-container');
+            
+            if (savedWorkflows.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+                            <polyline points="13 2 13 9 20 9"/>
+                        </svg>
+                        <h3>No saved workflows yet</h3>
+                        <p>Create your first workflow to get started</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sorted = [...savedWorkflows].sort((a, b) => new Date(b.updated) - new Date(a.updated));
+            
+            container.innerHTML = sorted.map(workflow => {
+                const total = workflow.stages.length;
+                const completed = workflow.stages.filter(s => s.status === 'completed').length;
+                const percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
+                const date = new Date(workflow.updated).toLocaleDateString();
+                
+                return `
+                    <div class="saved-card" onclick="loadWorkflow('${workflow.id}')">
+                        <div class="saved-header">
+                            <div class="saved-title">${workflow.title}</div>
+                            <div class="saved-date">${date}</div>
+                        </div>
+                        <div class="saved-meta">
+                            <span class="project-badge" style="font-size: 0.75rem;">
+                                ${workflow.type === 'both' ? 'Both' : workflow.type}
+                            </span>
+                            <span style="font-size: 0.85rem; color: var(--text-light);">
+                                ${total} stages
+                            </span>
+                        </div>
+                        <div class="saved-progress">
+                            <div class="saved-progress-bar" style="width: ${percentage}%"></div>
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--text-light); text-align: right;">
+                            ${percentage}% complete
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadWorkflow(id) {
+            const workflow = savedWorkflows.find(w => w.id === id);
+            if (workflow) {
+                currentWorkflow = JSON.parse(JSON.stringify(workflow));
+                showScreen('editor');
+                showToast('Workflow loaded', 'success');
+            }
+        }
+
+        function showRenameModal() {
+            document.getElementById('workflow-title-input').value = currentWorkflow.title;
+            document.getElementById('rename-modal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function confirmRename() {
+            const newTitle = document.getElementById('workflow-title-input').value.trim();
+            if (newTitle) {
+                currentWorkflow.title = newTitle;
+                document.getElementById('workflow-title-display').textContent = newTitle;
+                autoSave();
+                closeModal('rename-modal');
+                showToast('Workflow renamed', 'success');
+            }
+        }
+
+        function downloadWorkflow() {
+            const printWindow = window.open('', '_blank');
+            const date = new Date().toLocaleDateString();
+            
+            const stagesHtml = currentWorkflow.stages.map((stage, idx) => `
+                <div style="margin-bottom: 2rem; page-break-inside: avoid; border-left: 4px solid ${
+                    stage.status === 'completed' ? '#38a169' : 
+                    stage.status === 'in-progress' ? '#d69e2e' : '#e2e8f0'
+                }; padding-left: 1rem;">
+                    <h3 style="color: #1e3a5f; margin-bottom: 0.5rem; font-size: 1.2rem;">
+                        ${idx + 1}. ${stage.title}
+                        <span style="font-size: 0.8rem; font-weight: normal; color: ${
+                            stage.status === 'completed' ? '#38a169' : 
+                            stage.status === 'in-progress' ? '#d69e2e' : '#718096'
+                        }; margin-left: 1rem; text-transform: uppercase;">
+                            [${stage.status.replace('-', ' ')}]
+                        </span>
+                    </h3>
+                    ${stage.notes ? `<p style="color: #4a5568; margin-bottom: 1rem; font-style: italic;">${stage.notes}</p>` : ''}
+                    <ul style="margin: 0; padding-left: 1.5rem; color: #2d3748;">
+                        ${stage.tasks.map(task => {
+                            const text = typeof task === 'object' ? task.text : task;
+                            const completed = typeof task === 'object' ? task.completed : false;
+                            return `<li style="margin-bottom: 0.5rem; ${completed ? 'text-decoration: line-through; color: #a0aec0;' : ''}">${text}</li>`;
+                        }).join('')}
+                    </ul>
+                </div>
+            `).join('');
+
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>${currentWorkflow.title} - Publishing Workflow</title>
+                    <style>
+                        body { font-family: Georgia, serif; line-height: 1.6; color: #2d3748; max-width: 800px; margin: 0 auto; padding: 2rem; }
+                        h1 { color: #1e3a5f; border-bottom: 3px solid #d69e2e; padding-bottom: 0.5rem; }
+                        .meta { color: #718096; margin-bottom: 2rem; font-size: 0.9rem; }
+                        @media print {
+                            body { padding: 0; }
+                            .no-print { display: none; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="no-print" style="background: #f7fafc; padding: 1rem; margin-bottom: 2rem; border-radius: 8px; text-align: center;">
+                        <button onclick="window.print()" style="padding: 0.75rem 1.5rem; background: #1e3a5f; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem;">
+                            Print / Save as PDF
+                        </button>
+                        <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: #718096;">
+                            Click to print or use Ctrl+P (Cmd+P on Mac) to save as PDF
+                        </p>
+                    </div>
+                    
+                    <h1>${currentWorkflow.title}</h1>
+                    <div class="meta">
+                        <strong>Project Type:</strong> ${
+                            currentWorkflow.type === 'both' ? 'Digital & Print' : 
+                            currentWorkflow.type === 'ebook' ? 'Digital (Ebook)' : 'Printed Book'
+                        }<br>
+                        <strong>Generated:</strong> ${date}<br>
+                        <strong>Total Stages:</strong> ${currentWorkflow.stages.length}
+                    </div>
+                    
+                    ${stagesHtml}
+                    
+                    <div style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid #e2e8f0; font-size: 0.85rem; color: #a0aec0; text-align: center;">
+                        Generated by PubFlow - Professional Publishing Workflow Manager
+                    </div>
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            showToast('Export window opened. Use Ctrl+P to save as PDF.', 'success');
+        }
+
+        function toggleAI() {
+            const panel = document.getElementById('ai-panel');
+            const toggle = document.getElementById('ai-toggle');
+            panel.classList.toggle('open');
+            toggle.classList.toggle('active');
+        }
+
+        function aiImproveNotes() {
+            if (currentStageIndex === null) {
+                showToast('Please click on a stage notes area first', 'error');
+                return;
+            }
+            
+            const stage = currentWorkflow.stages[currentStageIndex];
+            if (!stage.notes.trim()) {
+                showToast('Add some notes first to improve them', 'error');
+                return;
+            }
+
+            const improvements = [
+                "Add specific deadlines and responsible parties to this stage",
+                "Include quality metrics and acceptance criteria",
+                "Reference specific tools or resources needed",
+                "Note potential bottlenecks and mitigation strategies",
+                "Add communication checkpoints with stakeholders"
+            ];
+            
+            const randomImprovement = improvements[Math.floor(Math.random() * improvements.length)];
+            const improved = stage.notes + "\n\n[AI Suggestion]: " + randomImprovement;
+            
+            stage.notes = improved;
+            renderWorkflow();
+            
+            setTimeout(() => {
+                const content = document.getElementById(`stage-content-${currentStageIndex}`);
+                content.classList.add('expanded');
+                showToast('Notes enhanced with professional suggestions', 'success');
+            }, 50);
+        }
+
+        function aiSuggestTasks() {
+            if (currentStageIndex === null) {
+                showToast('Please select a stage first by clicking on it', 'error');
+                return;
+            }
+            aiSuggestTasksForStage(currentStageIndex);
+        }
+
+        function aiSuggestTasksForStage(stageIndex) {
+            const stage = currentWorkflow.stages[stageIndex];
+            const suggestions = {
+                "Planning & Ideation": [
+                    "Conduct competitive title analysis",
+                    "Define reader personas",
+                    "Create project Gantt chart",
+                    "Establish budget parameters"
+                ],
+                "Drafting": [
+                    "Set up writing environment/scrivener",
+                    "Daily word count tracking",
+                    "Research backup and version control",
+                    "Beta reader identification"
+                ],
+                "Developmental Editing": [
+                    "Hire certified developmental editor",
+                    "Create style sheet consistency",
+                    "Plot hole analysis spreadsheet",
+                    "Sensitivity reader consultation (if needed)"
+                ],
+                "Copyediting": [
+                    "Run Grammarly/ProWritingAid scan",
+                    "Chicago Manual of Style compliance check",
+                    "Fact-checking verification log",
+                    "Read aloud for rhythm and flow"
+                ],
+                "Ebook Formatting": [
+                    "CSS media query testing",
+                    "E-ink device grayscale check",
+                    "Table of contents hyperlink validation",
+                    "DRM decision and implementation"
+                ],
+                "Print Layout": [
+                    "FSC certification check (if eco-friendly)",
+                    "POD printer template compliance",
+                    "Color profile conversion (CMYK)",
+                    "Physical mockup review"
+                ],
+                "Cover Design": [
+                    "Genre convention research",
+                    "Font licensing verification",
+                    "Print bleed requirement check",
+                    "A/B test design variations"
+                ],
+                "Metadata Creation": [
+                    "Keyword research via Publisher Rocket",
+                    "BISAC code optimization",
+                    "Comparative title pricing analysis",
+                    "Author platform link integration"
+                ],
+                "Proofreading": [
+                    "Fresh eyes protocol (wait 48 hours)",
+                    "Text-to-speech error detection",
+                    "Final print proof examination",
+                    "ISBN and barcode verification"
+                ],
+                "Publishing Steps": [
+                    "Pre-order strategy implementation",
+                    "Amazon Categories selection",
+                    "Goodreads author profile setup",
+                    "Library of Congress submission"
+                ],
+                "Launch & Marketing": [
+                    "Email sequence automation setup",
+                    "Social media content calendar",
+                    "Bookbub feature deal application",
+                    "Podcast tour scheduling"
+                ],
+                "Post-Launch Optimization": [
+                    "Amazon Advertising ACoS monitoring",
+                    "Review sentiment analysis",
+                    "Sales rank tracking spreadsheet",
+                    "Sequel/series announcement timing"
+                ]
+            };
+
+            const defaultSuggestions = [
+                "Quality assurance checkpoint",
+                "Stakeholder review meeting",
+                "Documentation and file backup",
+                "Timeline adjustment if needed"
+            ];
+
+            const stageSuggestions = suggestions[stage.title] || defaultSuggestions;
+            
+            stageSuggestions.forEach(suggestion => {
+                stage.tasks.push({
+                    text: "[AI] " + suggestion,
+                    completed: false
+                });
+            });
+
+            renderWorkflow();
+            setTimeout(() => {
+                const content = document.getElementById(`stage-content-${stageIndex}`);
+                content.classList.add('expanded');
+                showToast(`Added ${stageSuggestions.length} AI-suggested tasks`, 'success');
+            }, 50);
+            autoSave();
+        }
+
+        function aiGenerateMetadata() {
+            const topic = document.getElementById('metadata-topic').value.trim();
+            const output = document.getElementById('ai-metadata-output');
+            
+            if (!topic) {
+                showToast('Please enter a book topic or genre', 'error');
+                return;
+            }
+
+            const titles = [
+                `The Complete Guide to ${topic}`,
+                `${topic} Mastery: From Beginner to Expert`,
+                `The ${topic} Handbook`,
+                `Unlocking ${topic}`,
+                `${topic} Unleashed`
+            ];
+
+            const keywords = [
+                topic.toLowerCase(),
+                "how to",
+                "guide",
+                "tutorial",
+                "professional",
+                "comprehensive",
+                "step by step",
+                "best practices"
+            ];
+
+            const description = `Master ${topic} with this comprehensive, step-by-step guide designed for both beginners and experienced professionals. Packed with actionable strategies, real-world examples, and proven techniques to accelerate your success in ${topic}.`;
+
+            output.innerHTML = `
+                <strong>Title Ideas:</strong><br>
+                ${titles.map((t, i) => `${i + 1}. ${t}`).join('<br>')}<br><br>
+                <strong>Keywords:</strong> ${keywords.join(', ')}<br><br>
+                <strong>Description:</strong><br>${description}
+            `;
+            output.style.display = 'block';
+        }
+
+        function aiAnalyzeWorkflow() {
+            const output = document.getElementById('ai-analysis-output');
+            
+            const analysis = [];
+            
+            const hasPlanning = currentWorkflow.stages.some(s => s.title.toLowerCase().includes('plan'));
+            const hasEditing = currentWorkflow.stages.some(s => s.title.toLowerCase().includes('edit'));
+            const hasMarketing = currentWorkflow.stages.some(s => s.title.toLowerCase().includes('market') || s.title.toLowerCase().includes('launch'));
+            
+            if (!hasPlanning) analysis.push("⚠️ Consider adding a dedicated Planning stage");
+            if (!hasEditing) analysis.push("⚠️ No editing stage detected - critical for quality");
+            if (!hasMarketing) analysis.push("⚠️ Marketing/Launch stage recommended for sales success");
+            
+            const avgTasks = currentWorkflow.stages.reduce((acc, s) => acc + s.tasks.length, 0) / currentWorkflow.stages.length;
+            const overloaded = currentWorkflow.stages.filter(s => s.tasks.length > avgTasks + 3);
+            
+            if (overloaded.length > 0) {
+                analysis.push(`⚠️ ${overloaded.length} stage(s) have significantly more tasks than average - consider breaking them down`);
+            }
+            
+            const completed = currentWorkflow.stages.filter(s => s.status === 'completed').length;
+            const percentage = (completed / currentWorkflow.stages.length) * 100;
+            
+            analysis.push(`📊 Progress: ${percentage.toFixed(0)}% complete`);
+            analysis.push(`📊 Recommendation: ${percentage < 30 ? 'Focus on completing early stages before adding new tasks' : percentage > 80 ? 'Project nearing completion - prepare for launch' : 'Steady progress - maintain momentum'}`);
+            
+            output.innerHTML = analysis.join('<br><br>');
+            output.style.display = 'block';
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        window.onload = function() {
+            const recovered = localStorage.getItem('pubflow_current');
+            if (recovered) {
+                try {
+                    const parsed = JSON.parse(recovered);
+                    if (confirm(`Recover unsaved workflow "${parsed.title}"?`)) {
+                        currentWorkflow = parsed;
+                        showScreen('editor');
+                    }
+                } catch(e) {
+                    localStorage.removeItem('pubflow_current');
+                }
+            }
+        };
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
